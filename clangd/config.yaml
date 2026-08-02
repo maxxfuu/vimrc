@@ -1,0 +1,15 @@
+# User-level clangd config for this machine (Linux desktop, RTX 5080,
+# CUDA 13.3 at /usr/local/cuda). Applies to every CUDA file on the machine,
+# so new CUDA projects get intellisense with no per-repo setup.
+# (Machine-specific flags live here, not in repo .clangd files, because
+# user-config PathMatch sees absolute paths and travels with the machine.)
+If:
+  PathMatch: .*\.(cu|cuh)
+CompileFlags:
+  Add:
+    - --cuda-path=/usr/local/cuda
+    # Compile device code for the RTX 5080 (compute capability 12.0).
+    - --cuda-gpu-arch=sm_120
+    # clang tracks CUDA releases with a lag; accept the newer toolkit
+    # instead of erroring out.
+    - --no-cuda-version-check

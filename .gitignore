@@ -1,0 +1,7 @@
+# vim runtime litter
+.netrwhist
+spell/
+view/
+swap/
+undo/
+.VimballRecord

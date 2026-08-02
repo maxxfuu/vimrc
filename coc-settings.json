@@ -1,0 +1,13 @@
+{
+  // clangd binary lives in ~/.local (user-space install, no root).
+  "clangd.path": "/home/maxxfuu/.local/bin/clangd",
+  // background-index: build a project-wide symbol index so go-to-definition /
+  // find-references work across files, not just open buffers.
+  // header-insertion=never: don't auto-add #include lines when accepting a
+  // completion -- surprising while learning; add includes deliberately.
+  "clangd.arguments": ["--background-index", "--header-insertion=never"],
+
+  // Inlay hints (inline parameter/type annotations) off by default; toggle
+  // per-session with :CocCommand document.toggleInlayHint
+  "inlayHint.enable": false
+}
