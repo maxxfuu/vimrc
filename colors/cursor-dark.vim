@@ -2,7 +2,7 @@
 " (cedricverlinden.cursor-dark). Palette taken verbatim from the
 " extension's cursor-dark.json.
 "
-" bg #1a1a1a   panels #141414   fg #d6d6dd   comment #6d6d6d
+" bg #1a1a1a   panels #141414   fg #d8dee9   comment #6d6d6d
 " keyword/op #83d6c5   storage/type #82d2ce   string #e394dc
 " func/type-name #efb080   number #ebc88d   const #f8c762
 " preproc #a8cc7c   class #87c3ff   attr/call #aaa0fa   error #f44747
@@ -15,7 +15,10 @@ endif
 let g:colors_name = 'cursor-dark'
 
 " ---------------------------------------------------------------- UI chrome
-hi Normal       guifg=#d6d6dd guibg=#1a1a1a ctermfg=253 ctermbg=234
+" editor.foreground is #D8DEE9 -- a touch brighter and cooler than the #d6d6dd
+" the tokenColors give punctuation and operators. Plain text (identifiers,
+" True/False/None) takes this one; only scoped tokens take #d6d6dd.
+hi Normal       guifg=#d8dee9 guibg=#1a1a1a ctermfg=253 ctermbg=234
 hi NormalFloat  guifg=#d6d6dd guibg=#141414 ctermfg=253 ctermbg=233
 hi Cursor       guifg=#1a1a1a guibg=#ffffff
 hi CursorLine   guibg=#292929 cterm=NONE ctermbg=235
@@ -116,3 +119,64 @@ hi cStatement    guifg=#83d6c5 ctermfg=115
 hi cppStructure  guifg=#82d2ce ctermfg=116
 hi link cppStatement Keyword
 hi cppSTLnamespace guifg=#d1d1d1 ctermfg=252
+
+" ------------------------------------------- Python / PyTorch (see also
+"                                             ~/.vim/after/syntax/python.vim)
+" Colors resolved by running VS Code's Python grammar (MagicPython) against
+" cursor-dark.json -- the scope each token gets, then the rule that wins:
+"   keyword.control.flow/import.python   #83d6c5 italic  import, from, as,
+"                                                        return, if, for, try
+"   keyword.operator.logical.python      #83d6c5         and, or, not, in, is
+"   storage.type.{function,class}.python #82d2ce         def, class, lambda
+"   support.type.python                  #82d2ce         int, str, dict, super
+"   support.function.builtin.python      #efb080         print, len, range
+"   support.function.magic.python        #efb080         __init__, __len__
+"   support.variable.magic.python        #d6d6dd         __name__, __doc__
+"   entity.name.function.python          #efb080         name in `def name`
+"   entity.name.type.class.python        #87c3ff         name in `class Name`
+"   meta.function-call.generic.python    #aaa0fa         every other call site
+"   variable.parameter.function*.python  #f8c762 italic  params and kwargs
+"   ...language.special.self.python      #efb080 italic  self in a signature
+"   variable.language.special.self       #c1808a         self/cls in a body
+"   entity.name.function.decorator       #a8cc7c         @decorator
+"   keyword.operator.{arithmetic,...}    #d6d6dd         = + - * // and friends
+" True/False/None are constant.language.python, which no rule in the theme
+" matches -- they fall through to the plain editor foreground.
+hi cursorDarkPyFlow      guifg=#83d6c5 gui=italic ctermfg=115 cterm=italic
+hi cursorDarkPyStorage   guifg=#82d2ce ctermfg=116
+hi cursorDarkPyType      guifg=#82d2ce ctermfg=116
+hi cursorDarkPyClassName guifg=#87c3ff ctermfg=111
+hi cursorDarkPyCall      guifg=#aaa0fa ctermfg=141
+hi cursorDarkPyMagic     guifg=#efb080 ctermfg=216
+hi cursorDarkPyParam     guifg=#f8c762 gui=italic ctermfg=221 cterm=italic
+hi cursorDarkPySelfParam guifg=#efb080 gui=italic ctermfg=216 cterm=italic
+hi cursorDarkPySelf      guifg=#c1808a ctermfg=138
+hi cursorDarkPyDecorator guifg=#a8cc7c ctermfg=150
+" Unscoped tokens fall through to editor.foreground; support.variable.magic
+" has its own rule and lands a shade lower.
+hi cursorDarkPyPlain     guifg=#d8dee9 ctermfg=253
+hi cursorDarkPyMagicVar  guifg=#d6d6dd ctermfg=253
+
+" Re-point the stock python.vim groups. These have to live in the colorscheme
+" (not in after/syntax) because :colorscheme wipes every highlight; the
+" `hi def link`s inside syntax/python.vim then defer to whatever is set here.
+hi! link pythonInclude       cursorDarkPyFlow
+hi! link pythonConditional   cursorDarkPyFlow
+hi! link pythonRepeat        cursorDarkPyFlow
+hi! link pythonException     cursorDarkPyFlow
+hi! link pythonAsync         cursorDarkPyFlow
+hi! link pythonFlow          cursorDarkPyFlow
+hi! link pythonStorage       cursorDarkPyStorage
+hi! link pythonBuiltinType   cursorDarkPyType
+hi! link pythonClass         cursorDarkPyClassName
+hi! link pythonBoolean       cursorDarkPyPlain
+hi! link pythonConstant      cursorDarkPyPlain
+hi! link pythonMagicVar      cursorDarkPyMagicVar
+" support.type.exception.python -- no rule in cursor-dark.json is a prefix of
+" that scope (support.type.python isn't one), so ValueError & co. fall through
+" to the plain foreground rather than picking up a type color.
+hi! link pythonExceptions    cursorDarkPyPlain
+hi! link pythonClassVar      cursorDarkPySelf
+hi! link pythonDecorator     cursorDarkPyDecorator
+hi! link pythonDecoratorName cursorDarkPyDecorator
+hi! link cursorDarkPyKwarg   cursorDarkPyParam

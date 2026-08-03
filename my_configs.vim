@@ -192,6 +192,20 @@ if has('clipboard_provider') && executable('wl-copy')
   endif
 endif
 
+" --- Python syntax fixups ---------------------------------------------------
+" vimrcs/filetypes.vim does `au FileType python syn keyword pythonDecorator
+" True None False self`, which paints all four the decorator's green. Cursor
+" Dark gives True/False/None the plain editor foreground and `self` its own
+" rose (#c1808a), so hand the words back to the groups that carry those colors
+" -- see ~/.vim/after/syntax/python.vim. A later syn keyword wins over an
+" earlier one, and this file is sourced last, so this autocmd runs after theirs.
+augroup cursor_dark_python
+  autocmd!
+  autocmd FileType python syn keyword pythonBoolean  False True
+  autocmd FileType python syn keyword pythonConstant None
+  autocmd FileType python syn keyword pythonClassVar self cls
+augroup END
+
 " Rainbow bracket-pair colors (plugin: my_plugins/rainbow), cycling through
 " VS Code's default dark-theme bracket colors: gold -> orchid -> blue.
 let g:rainbow_active = 1
