@@ -12,6 +12,12 @@ set shiftwidth=2
 set tabstop=2
 set softtabstop=2
 
+" New splits land where you'd expect: :vs to the right, :sp below.
+" (Vim's defaults are left/above.) Navigate between them with the C-hjkl
+" maps from basic.vim, or C-w p to toggle back to the previous window.
+set splitright
+set splitbelow
+
 " Cursor Dark theme (port of the VS Code theme, see ~/.vim/colors/cursor-dark.vim)
 " termguicolors gives the exact hex palette; t_8f/t_8b make it work in
 " terminals where vim doesn't auto-detect truecolor (tmux, some $TERMs).
