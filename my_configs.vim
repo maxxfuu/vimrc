@@ -133,11 +133,25 @@ let g:NERDTreeWinPos = 'left'
 let g:NERDTreeWinSize = 30
 
 " --- System clipboard -------------------------------------------------------
-" This vim build has no +clipboard, but it has +clipboard_provider (new in
-" 9.1): the + / * registers can be backed by script callbacks. Back them with
+" Goal on every machine: plain y / d / p talk to the OS clipboard, no "+ prefix.
+"
+" macOS (and any build with +clipboard): the * / + registers are already wired
+" to the system pasteboard, so routing the unnamed register through them is all
+" it takes. On macOS both names are the same NSPasteboard; on X11 "* is the
+" middle-click PRIMARY selection, which we deliberately leave alone by using
+" unnamedplus there.
+if has('clipboard')
+  if has('mac')
+    set clipboard^=unnamed
+  else
+    set clipboard^=unnamedplus
+  endif
+
+" Builds without +clipboard but with +clipboard_provider (new in 9.1): the
+" + / * registers can be backed by script callbacks. Back them with
 " wl-copy / wl-paste (wl-clipboard, user-space install in ~/.local/bin), so
 " plain y / p talk to the Wayland clipboard.
-if has('clipboard_provider') && executable('wl-copy')
+elseif has('clipboard_provider') && executable('wl-copy')
   func! s:WlAvailable() abort
     return !empty($WAYLAND_DISPLAY)
   endfunc
